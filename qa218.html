@@ -4085,59 +4085,67 @@
     window.__qerr.length = 0;
     var bad = [];
     function badd(tag, o){ bad.push(tag + ': ' + JSON.stringify(o).slice(0, 240)); }
-    var K0 = keyFor(0), K1 = keyFor(1), K2 = keyFor(2);
-    ck('state218 dates: QA clock today ' + K0 + ' = 2027-01-02 · yesterday ' + K1 + ' = 2027-01-01 · day before ' + K2 + ' = 2026-12-31',
-      K0 === '2027-01-02' && K1 === '2027-01-01' && K2 === '2026-12-31', JSON.stringify({ K0: K0, K1: K1, K2: K2 }));
+    var K0 = keyFor(0), K1 = keyFor(1), K2 = keyFor(2), K3 = keyFor(3);
+    var dd0 = new Date();
+    function lbl(off){ var d = new Date(dd0.getFullYear(), dd0.getMonth(), dd0.getDate() - off); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+    var fixedOK = ['2027-01-02', '2027-01-01', '2026-12-31'].every(function (x) { return [K0, K1, K2, K3].indexOf(x) >= 0; });
+    ck('state218 dates: QA clock today ' + K0 + ' · -1 ' + K1 + ' · -2 ' + K2 + ' · -3 ' + K3 + ' — covers 2027-01-02 ↔ 2027-01-01 ↔ 2026-12-31 (midnight KST passed; today is ' + K0 + ')', fixedOK, JSON.stringify({ K0: K0, K1: K1, K2: K2, K3: K3 }));
     var st0 = {};
-    st0[K2] = { exercise: 11, exerciseTypes: ['walk'], diet: ['leafy'], social: false, cognitive: [] };
-    st0[K1] = { exercise: 22, exerciseTypes: ['strength'], diet: ['leafy', 'berries'], social: true, cognitive: ['reading'] };
-    st0[K0] = { exercise: 33, exerciseTypes: ['walk', 'balance'], diet: ['leafy', 'fish'], social: false, cognitive: ['puzzle'] };
+    st0[K3] = { exercise: 11, exerciseTypes: ['walk'], diet: [], social: false, cognitive: [] };
+    st0[K2] = { exercise: 22, exerciseTypes: ['walk'], diet: ['leafy'], social: false, cognitive: [] };
+    st0[K1] = { exercise: 33, exerciseTypes: ['strength'], diet: ['leafy', 'berries'], social: true, cognitive: ['reading'] };
+    st0[K0] = { exercise: 44, exerciseTypes: ['walk', 'balance'], diet: ['leafy', 'fish'], social: false, cognitive: ['puzzle'] };
     var LS = baseLs({ mindgarden_theme: 'light', mindgarden_prefs: JSON.stringify({ fs: 0 }), clear_nickname: 'Tester', clear_lb_optin: '1', clear_lb_client: 'cqa218client0001', mindgarden_v1: JSON.stringify(st0) });
     var W = await loadFrame({ id: 'state218', theme: 'light', w: 390, h: 844, ls: LS, boot: 2300, lbConfigured: true });
     installMock209(W); setOnLine(W, true);
 
-    // ---------- A) date navigation 2027-01-02 → 2027-01-01 → 2026-12-31 → back → clamp
+    // ---------- A) date navigation  today → 2027-01-02 → 2027-01-01 → 2026-12-31 → back → clamp
     var A0 = J(W, "({ tk: todayKey(), off: dayOffset, label: (document.getElementById('todayDate')||{}).textContent||'', ex: (document.getElementById('exerciseVal')||{}).value, soc: !!(document.getElementById('socialToggle')||{}).checked })");
-    ck('state218 A1 today ' + K0 + ': todayKey ' + A0.tk + ' · dayOffset ' + A0.off + ' · date label "' + String(A0.label).replace(/\s+/g, ' ').trim() + '" · exerciseVal ' + A0.ex + ' · social ' + A0.soc,
-      A0.tk === K0 && A0.off === 0 && A0.ex === '33' && A0.soc === false && String(A0.label).indexOf('1월 2일') >= 0, JSON.stringify(A0).slice(0, 240));
+    ck('state218 A1 today ' + K0 + ': todayKey ' + A0.tk + ' · dayOffset ' + A0.off + ' · date label "' + String(A0.label).replace(/\s+/g, ' ').trim() + '" (contains ' + lbl(0) + ') · exerciseVal ' + A0.ex + ' · social ' + A0.soc,
+      A0.tk === K0 && A0.off === 0 && A0.ex === '44' && A0.soc === false && String(A0.label).indexOf(lbl(0)) >= 0, JSON.stringify(A0).slice(0, 240));
     W.eval("document.querySelectorAll('.daynav .dn')[0].click()"); await sleep(320);
-    var A1 = J(W, "({ tk: todayKey(), off: dayOffset, label: (document.getElementById('todayDate')||{}).textContent||'', ex: (document.getElementById('exerciseVal')||{}).value, soc: !!(document.getElementById('socialToggle')||{}).checked })");
-    ck('state218 A2 ← previous day → ' + K1 + ' (2027-01-01): dayOffset ' + A1.off + ' · todayKey ' + A1.tk + ' · date label "' + String(A1.label).replace(/\s+/g, ' ').trim() + '" · exerciseVal ' + A1.ex + ' (yesterday 22) · social ' + A1.soc + ' (yesterday true)',
-      A1.off === -1 && A1.tk === K1 && A1.ex === '22' && A1.soc === true && String(A1.label).indexOf('1월 1일') >= 0 && String(A1.label).indexOf('어제') === 0, JSON.stringify(A1).slice(0, 240));
+    var A1 = J(W, "({ tk: todayKey(), off: dayOffset, label: (document.getElementById('todayDate')||{}).textContent||'', ex: (document.getElementById('exerciseVal')||{}).value, soc: !!(document.getElementById('socialToggle')||{}).checked, berries: !!(document.querySelector('input[data-f=\"diet\"][value=\"berries\"]')||{}).checked })");
+    ck('state218 A2 ← previous day → ' + K1 + ': dayOffset ' + A1.off + ' · todayKey ' + A1.tk + ' · date label "' + String(A1.label).replace(/\s+/g, ' ').trim() + '" (' + lbl(1) + ') · exerciseVal ' + A1.ex + ' (33) · social ' + A1.soc + ' (true) · berries ' + A1.berries,
+      A1.off === -1 && A1.tk === K1 && A1.ex === '33' && A1.soc === true && A1.berries === true && String(A1.label).indexOf(lbl(1)) >= 0 && String(A1.label).indexOf('어제') === 0, JSON.stringify(A1).slice(0, 260));
     W.eval("document.querySelectorAll('.daynav .dn')[0].click()"); await sleep(320);
     var A2 = J(W, "({ tk: todayKey(), off: dayOffset, label: (document.getElementById('todayDate')||{}).textContent||'', ex: (document.getElementById('exerciseVal')||{}).value, soc: !!(document.getElementById('socialToggle')||{}).checked, berries: !!(document.querySelector('input[data-f=\"diet\"][value=\"berries\"]')||{}).checked })");
-    ck('state218 A3 ← previous again → ' + K2 + ' (2026-12-31): dayOffset ' + A2.off + ' · todayKey ' + A2.tk + ' · date label "' + String(A2.label).replace(/\s+/g, ' ').trim() + '" · exerciseVal ' + A2.ex + ' (11) · berries ' + A2.berries,
-      A2.off === -2 && A2.tk === K2 && A2.ex === '11' && A2.soc === false && A2.berries === false && String(A2.label).indexOf('12월 31일') >= 0, JSON.stringify(A2).slice(0, 240));
+    ck('state218 A3 ← previous again → ' + K2 + ': dayOffset ' + A2.off + ' · todayKey ' + A2.tk + ' · date label "' + String(A2.label).replace(/\s+/g, ' ').trim() + '" (' + lbl(2) + ') · exerciseVal ' + A2.ex + ' (22) · berries ' + A2.berries + ' (false)',
+      A2.off === -2 && A2.tk === K2 && A2.ex === '22' && A2.soc === false && A2.berries === false && String(A2.label).indexOf(lbl(2)) >= 0, JSON.stringify(A2).slice(0, 240));
+    W.eval("document.querySelectorAll('.daynav .dn')[0].click()"); await sleep(320);
+    var A2b = J(W, "({ tk: todayKey(), off: dayOffset, label: (document.getElementById('todayDate')||{}).textContent||'', ex: (document.getElementById('exerciseVal')||{}).value })");
+    ck('state218 A4 ← previous a third time → ' + K3 + ' (2026-12-31): dayOffset ' + A2b.off + ' · todayKey ' + A2b.tk + ' · date label "' + String(A2b.label).replace(/\s+/g, ' ').trim() + '" · exerciseVal ' + A2b.ex + ' (11)',
+      A2b.off === -3 && A2b.tk === K3 && A2b.ex === '11' && K3 === '2026-12-31' && String(A2b.label).indexOf(lbl(3)) >= 0, JSON.stringify(A2b).slice(0, 240));
+    W.eval("document.querySelectorAll('.daynav .dn')[1].click()"); await sleep(260);
     W.eval("document.querySelectorAll('.daynav .dn')[1].click()"); await sleep(260);
     W.eval("document.querySelectorAll('.daynav .dn')[1].click()"); await sleep(320);
     var A3 = J(W, "({ tk: todayKey(), off: dayOffset, ex: (document.getElementById('exerciseVal')||{}).value, soc: !!(document.getElementById('socialToggle')||{}).checked, fish: !!(document.querySelector('input[data-f=\"diet\"][value=\"fish\"]')||{}).checked, berries: !!(document.querySelector('input[data-f=\"diet\"][value=\"berries\"]')||{}).checked })");
-    ck('state218 A4 → next ×2 back to today ' + K0 + ': dayOffset ' + A3.off + ' · todayKey ' + A3.tk + ' · exerciseVal ' + A3.ex + ' (33) · 2027-01-02 diet leafy+fish (fish ' + A3.fish + ' · berries ' + A3.berries + ')',
-      A3.off === 0 && A3.tk === K0 && A3.ex === '33' && A3.fish === true && A3.berries === false && A3.soc === false, JSON.stringify(A3).slice(0, 240));
+    ck('state218 A5 → next ×3 back to today ' + K0 + ': dayOffset ' + A3.off + ' · todayKey ' + A3.tk + ' · exerciseVal ' + A3.ex + ' (44) · today diet leafy+fish (fish ' + A3.fish + ' · berries ' + A3.berries + ')',
+      A3.off === 0 && A3.tk === K0 && A3.ex === '44' && A3.fish === true && A3.berries === false && A3.soc === false, JSON.stringify(A3).slice(0, 240));
     W.eval("document.querySelectorAll('.daynav .dn')[1].click()"); await sleep(240);
     var A4 = J(W, "({ off: dayOffset, tk: todayKey() })");
-    ck('state218 A5 → next at today is clamped (no future): dayOffset ' + A4.off + ' · todayKey ' + A4.tk, A4.off === 0 && A4.tk === K0, JSON.stringify(A4));
+    ck('state218 A6 → next at today is clamped (no future): dayOffset ' + A4.off + ' · todayKey ' + A4.tk, A4.off === 0 && A4.tk === K0, JSON.stringify(A4));
     for (var pi = 0; pi < 8; pi++) { W.eval("document.querySelectorAll('.daynav .dn')[0].click()"); await sleep(70); }
     var A5 = J(W, "({ off: dayOffset, tk: todayKey() })");
-    ck('state218 A6 ← ×8 clamps at 6 days back: dayOffset ' + A5.off + ' (min -6) · todayKey ' + A5.tk, A5.off === -6, JSON.stringify(A5));
+    ck('state218 A7 ← ×8 clamps at 6 days back: dayOffset ' + A5.off + ' (min -6) · todayKey ' + A5.tk, A5.off === -6, JSON.stringify(A5));
     W.eval("shiftDay(6)"); await sleep(280);
     var rawAfterNav = J(W, "localStorage.getItem('mindgarden_v1')");
-    var navDataOk = false; try { var ob = JSON.parse(rawAfterNav); navDataOk = ob[K0].exercise === 33 && ob[K1].exercise === 22 && ob[K2].exercise === 11 && Object.keys(ob).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).length === 3; } catch (e) {}
-    ck('state218 A7 date navigation wrote nothing to storage — all 3 days intact (2027-01-02=33 · 2027-01-01=22 · 2026-12-31=11) · dayOffset back to ' + J(W, 'dayOffset'),
+    var navDataOk = false; try { var ob = JSON.parse(rawAfterNav); navDataOk = ob[K0].exercise === 44 && ob[K1].exercise === 33 && ob[K2].exercise === 22 && ob[K3].exercise === 11 && Object.keys(ob).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).length === 4; } catch (e) {}
+    ck('state218 A8 date navigation wrote nothing to storage — all 4 days intact (' + K0 + '=44 · ' + K1 + '=33 · ' + K2 + '=22 · ' + K3 + '=11) · dayOffset back to ' + J(W, 'dayOffset'),
       navDataOk && J(W, 'dayOffset') === 0, String(rawAfterNav).slice(0, 200));
     if (!navDataOk) badd('navData', rawAfterNav);
 
     // ---------- B) JSON backup export (backupJsonText + downloadBackup blob capture)
     var exp0 = J(W, "({ txt: backupJsonText(), fn: backupFileName() })");
     var par0 = null; try { par0 = JSON.parse(exp0.txt); } catch (e) {}
-    var expOk = par0 && par0[K0] && par0[K0].exercise === 33 && par0[K1] && par0[K1].exercise === 22 && par0[K2] && par0[K2].exercise === 11 && typeof par0._backup === 'object' && exp0.fn === 'pecan-backup-' + K0 + '.json';
-    ck('state218 B1 backup export: backupJsonText() = valid JSON with the 3 dated records + _backup extras · filename "' + exp0.fn + '" = pecan-backup-YYYY-MM-DD.json (real today)',
-      expOk, JSON.stringify({ fn: exp0.fn, keys: par0 ? Object.keys(par0) : null }).slice(0, 260));
+    var expOk = par0 && par0[K0] && par0[K0].exercise === 44 && par0[K1] && par0[K1].exercise === 33 && par0[K2] && par0[K2].exercise === 22 && par0[K3] && par0[K3].exercise === 11 && typeof par0._backup === 'object' && exp0.fn === 'pecan-backup-' + K0 + '.json';
+    ck('state218 B1 backup export: backupJsonText() = valid JSON with the 4 dated records + _backup extras · filename "' + exp0.fn + '" = pecan-backup-YYYY-MM-DD.json (real today ' + K0 + ')',
+      expOk, JSON.stringify({ fn: exp0.fn, keys: par0 ? Object.keys(par0) : null }).slice(0, 280));
     if (!expOk) badd('export', { fn: exp0.fn, keys: par0 ? Object.keys(par0) : null });
     var dl = await W.eval("(async function(){ var cap={}; var oldClick=HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click=function(){ cap.download=this.getAttribute('download'); cap.href=this.getAttribute('href'); }; var oldCU=URL.createObjectURL; URL.createObjectURL=function(b){ window.__qaBlob=b; return 'blob:qa-test'; }; try{ downloadBackup(); }finally{ HTMLAnchorElement.prototype.click=oldClick; URL.createObjectURL=oldCU; } var b=window.__qaBlob; var txt=b?await b.text():''; return JSON.stringify({download:cap.download, href:cap.href, type:b?b.type:'', size:b?b.size:0, txt:txt, msg:(document.getElementById('sheetMsg')||{}).textContent||''}); })()");
     var dlO = JSON.parse(dl);
     var dlOk = dlO.download === exp0.fn && dlO.type.indexOf('application/json') === 0 && dlO.size > 100 && dlO.txt === exp0.txt && dlO.msg.indexOf('백업 파일을 저장했어요') >= 0;
     ck('state218 B2 downloadBackup(): anchor download="' + dlO.download + '" · blob type ' + dlO.type + ' · ' + dlO.size + ' B · blob text === backupJsonText() · success message "' + String(dlO.msg).slice(0, 30) + '…"',
-      dlOk, JSON.stringify({ download: dlO.download, type: dlO.type, size: dlO.size, msg: dlO.msg }).slice(0, 260));
+      dlOk, JSON.stringify({ download: dlO.download, type: dlO.type, size: dlO.size, msg: dlO.msg }).slice(0, 280));
     if (!dlOk) badd('download', { download: dlO.download, type: dlO.type, size: dlO.size, msg: dlO.msg });
     var backupTxt = exp0.txt;
 
@@ -4164,7 +4172,6 @@
     var bigOk = big.msg.indexOf('파일이 너무 커요') >= 0 && big.raw === rawBefore;
     ck('state218 C2 oversized backup (>1.5 MB) rejected: "' + String(big.msg).slice(0, 30) + '…" · store untouched', bigOk, JSON.stringify(big).slice(0, 200));
     if (!bigOk) badd('toolarge', big);
-    // empty File through the real file-input path (FileReader → restoreBackup)
     W.eval("(function(){ var inp=document.getElementById('backupFile'); var f=new File([''], 'empty.json', { type:'application/json' }); try{ Object.defineProperty(inp, 'files', { configurable: true, value: [f] }); }catch(e){} loadBackupFile(inp); })()");
     await sleep(420);
     var fileRej = J(W, "({ msg:(document.getElementById('sheetMsg')||{}).textContent||'', raw:localStorage.getItem('mindgarden_v1') })");
@@ -4180,28 +4187,28 @@
     var armOk = arm.armed === true && arm.btn === '한 번 더 누르면 바뀌어요' && arm.msg.indexOf('한 번 더 누르면 현재 기록이 백업 내용으로 바뀌어요') >= 0 && arm.ex === '99' && arm.raw === mut.raw && arm.desc === 'sheetMsg';
     ck('state218 D2 first restoreBackup(valid) only ARMS: button "' + arm.btn + '" · message "' + String(arm.msg).slice(0, 26) + '…" · store still mutated (no change before confirm)', armOk, JSON.stringify(arm).slice(0, 300));
     if (!armOk) badd('arm', arm);
-    var app = J(W, "(function(){ restoreBackup(" + JSON.stringify(backupTxt) + "); return { msg:(document.getElementById('sheetMsg')||{}).textContent||'', armed: document.getElementById('backupLoadBtn').classList.contains('armed'), ex:(document.getElementById('exerciseVal')||{}).value, off: dayOffset, r0:getEntry('" + K0 + "').exercise, r1:getEntry('" + K1 + "').exercise, r2:getEntry('" + K2 + "').exercise, fish: (getEntry('" + K0 + "').diet||[]).indexOf('fish')>=0, berries: (getEntry('" + K1 + "').diet||[]).indexOf('berries')>=0, soc1: !!getEntry('" + K1 + "').social, raw: localStorage.getItem('mindgarden_v1') }; })()");
+    var app = J(W, "(function(){ restoreBackup(" + JSON.stringify(backupTxt) + "); return { msg:(document.getElementById('sheetMsg')||{}).textContent||'', armed: document.getElementById('backupLoadBtn').classList.contains('armed'), ex:(document.getElementById('exerciseVal')||{}).value, off: dayOffset, r0:getEntry('" + K0 + "').exercise, r1:getEntry('" + K1 + "').exercise, r2:getEntry('" + K2 + "').exercise, r3:getEntry('" + K3 + "').exercise, fish: (getEntry('" + K0 + "').diet||[]).indexOf('fish')>=0, berries: (getEntry('" + K1 + "').diet||[]).indexOf('berries')>=0, soc1: !!getEntry('" + K1 + "').social, raw: localStorage.getItem('mindgarden_v1') }; })()");
     var appRaw = null; try { appRaw = JSON.parse(app.raw); } catch (e) {}
-    var appOk = app.msg === '복원했어요.' && app.armed === false && app.ex === '33' && app.off === 0 && app.r0 === 33 && app.r1 === 22 && app.r2 === 11 && app.fish === true && app.berries === true && app.soc1 === true && appRaw && appRaw[K0] && appRaw[K0].exercise === 33 && appRaw[K2] && appRaw[K2].exercise === 11;
-    ck('state218 D3 second restoreBackup applies: "복원했어요." · armed cleared · dayOffset 0 · exerciseVal 33 · 2027-01-02=33 · 2027-01-01=22 · 2026-12-31=11 · diet/social restored · persisted to localStorage',
+    var appOk = app.msg === '복원했어요.' && app.armed === false && app.ex === '44' && app.off === 0 && app.r0 === 44 && app.r1 === 33 && app.r2 === 22 && app.r3 === 11 && app.fish === true && app.berries === true && app.soc1 === true && appRaw && appRaw[K0] && appRaw[K0].exercise === 44 && appRaw[K3] && appRaw[K3].exercise === 11;
+    ck('state218 D3 second restoreBackup applies: "복원했어요." · armed cleared · dayOffset 0 · exerciseVal 44 · ' + K0 + '=44 · ' + K1 + '=33 · ' + K2 + '=22 · ' + K3 + '=11 · diet/social restored · persisted to localStorage',
       appOk, JSON.stringify(app).slice(0, 360));
     if (!appOk) badd('apply', app);
     var snap1 = J(W, "(function(){ var o={}; Object.keys(localStorage).forEach(function(k){ o[k]=localStorage.getItem(k); }); return o; })()");
     var W2 = await loadFrame({ id: 'state218-reload', theme: 'light', w: 390, h: 844, ls: snap1, boot: 2200, lbConfigured: true });
     installMock209(W2); setOnLine(W2, true);
-    var D4 = J(W2, "({ tk: todayKey(), ex:(document.getElementById('exerciseVal')||{}).value, r0:getEntry('" + K0 + "').exercise, r2:getEntry('" + K2 + "').exercise, fish:(getEntry('" + K0 + "').diet||[]).indexOf('fish')>=0, raw: localStorage.getItem('mindgarden_v1') })");
+    var D4 = J(W2, "({ tk: todayKey(), ex:(document.getElementById('exerciseVal')||{}).value, r0:getEntry('" + K0 + "').exercise, r3:getEntry('" + K3 + "').exercise, fish:(getEntry('" + K0 + "').diet||[]).indexOf('fish')>=0, raw: localStorage.getItem('mindgarden_v1') })");
     var D4raw = null; try { D4raw = JSON.parse(D4.raw); } catch (e) {}
-    ck('state218 D4 reload with saved localStorage → restored data persists: today ' + D4.tk + ' · exerciseVal ' + D4.ex + ' · 2027-01-02=' + D4.r0 + ' · 2026-12-31=' + D4.r2 + ' · fish ' + D4.fish + ' · stored 3 days',
-      D4.tk === K0 && D4.ex === '33' && D4.r0 === 33 && D4.r2 === 11 && D4.fish === true && D4raw && D4raw[K0].exercise === 33 && D4raw[K1].exercise === 22 && D4raw[K2].exercise === 11, JSON.stringify(D4).slice(0, 240));
-    if (!(D4.r0 === 33 && D4.ex === '33')) badd('reload', D4);
+    ck('state218 D4 reload with saved localStorage → restored data persists: today ' + D4.tk + ' · exerciseVal ' + D4.ex + ' · ' + K0 + '=' + D4.r0 + ' · ' + K3 + '=' + D4.r3 + ' · fish ' + D4.fish + ' · stored 4 days',
+      D4.tk === K0 && D4.ex === '44' && D4.r0 === 44 && D4.r3 === 11 && D4.fish === true && D4raw && D4raw[K0].exercise === 44 && D4raw[K1].exercise === 33 && D4raw[K2].exercise === 22 && D4raw[K3].exercise === 11, JSON.stringify(D4).slice(0, 240));
+    if (!(D4.r0 === 44 && D4.ex === '44')) badd('reload', D4);
 
     // ---------- E) theme toggle persistence
     W2.eval("openSettings()"); await sleep(300);
-    var E0 = J(W2, "({ th: document.documentElement.getAttribute('data-theme'), ls: localStorage.getItem('mindgarden_theme'), eff: effectiveTheme(), colorScheme: document.documentElement.style.colorScheme, meta: (document.querySelector('meta[name=\"theme-color\"]')||{}).getAttribute ? document.querySelector('meta[name=\"theme-color\"]').getAttribute('content') : '', pressed: (document.querySelector('[data-theme-btn=\"light\"]')||{}).getAttribute ? document.querySelector('[data-theme-btn=\"light\"]').getAttribute('aria-pressed') : '' })");
+    var E0 = J(W2, "({ th: document.documentElement.getAttribute('data-theme'), ls: localStorage.getItem('mindgarden_theme'), eff: effectiveTheme(), colorScheme: document.documentElement.style.colorScheme, meta: document.querySelector('meta[name=\"theme-color\"]').getAttribute('content'), pressed: document.querySelector('[data-theme-btn=\"light\"]').getAttribute('aria-pressed') })");
     ck('state218 E1 initial theme: data-theme "' + E0.th + '" · localStorage ' + E0.ls + ' · effectiveTheme ' + E0.eff + ' · color-scheme "' + E0.colorScheme + '" · meta theme-color ' + E0.meta + ' · Light button pressed ' + E0.pressed,
       E0.th === 'light' && E0.ls === 'light' && E0.eff === 'light' && E0.colorScheme === 'light only' && E0.meta === '#EDF1F7' && E0.pressed === 'true', JSON.stringify(E0).slice(0, 240));
     W2.eval("document.querySelector('[data-theme-btn=\"dark\"]').click()"); await sleep(180);
-    var E1 = J(W2, "({ th: document.documentElement.getAttribute('data-theme'), ls: localStorage.getItem('mindgarden_theme'), eff: effectiveTheme(), colorScheme: document.documentElement.style.colorScheme, meta: (document.querySelector('meta[name=\"theme-color\"]')||{}).getAttribute ? document.querySelector('meta[name=\"theme-color\"]').getAttribute('content') : '', dk: document.querySelector('[data-theme-btn=\"dark\"]').getAttribute('aria-pressed'), lt: document.querySelector('[data-theme-btn=\"light\"]').getAttribute('aria-pressed'), bg: getComputedStyle(document.body).backgroundColor })");
+    var E1 = J(W2, "({ th: document.documentElement.getAttribute('data-theme'), ls: localStorage.getItem('mindgarden_theme'), eff: effectiveTheme(), colorScheme: document.documentElement.style.colorScheme, meta: document.querySelector('meta[name=\"theme-color\"]').getAttribute('content'), dk: document.querySelector('[data-theme-btn=\"dark\"]').getAttribute('aria-pressed'), lt: document.querySelector('[data-theme-btn=\"light\"]').getAttribute('aria-pressed'), bg: getComputedStyle(document.body).backgroundColor })");
     ck('state218 E2 tap Dark → data-theme "' + E1.th + '" · localStorage ' + E1.ls + ' · color-scheme "' + E1.colorScheme + '" · meta theme-color ' + E1.meta + ' · Dark pressed ' + E1.dk + ' · Light pressed ' + E1.lt + ' · body bg ' + E1.bg,
       E1.th === 'dark' && E1.ls === 'dark' && E1.eff === 'dark' && E1.colorScheme === 'dark only' && E1.meta === '#090C15' && E1.dk === 'true' && E1.lt === 'false', JSON.stringify(E1).slice(0, 260));
     if (!(E1.th === 'dark' && E1.ls === 'dark')) badd('themeDark', E1);
@@ -4243,7 +4250,7 @@
     if (cycBad.length) badd('gamecycle', cycBad);
     var alive = J(W3, "({ ok: typeof render === 'function', cards: document.querySelectorAll('#hubGrid [data-game]').length, ls: localStorage.getItem('mindgarden_v1') })");
     var aliveRaw = null; try { aliveRaw = JSON.parse(alive.ls); } catch (e) {}
-    ck('state218 F2 after the cycle: app alive · hub still lists ' + alive.cards + ' games · restored records intact (2027-01-02=' + (aliveRaw && aliveRaw[K0] ? aliveRaw[K0].exercise : '?') + ')', alive.ok === true && alive.cards === 10 && aliveRaw && aliveRaw[K0].exercise === 33, JSON.stringify(alive).slice(0, 200));
+    ck('state218 F2 after the cycle: app alive · hub still lists ' + alive.cards + ' games · restored records intact (' + K0 + '=' + (aliveRaw && aliveRaw[K0] ? aliveRaw[K0].exercise : '?') + ')', alive.ok === true && alive.cards === 10 && aliveRaw && aliveRaw[K0].exercise === 44, JSON.stringify(alive).slice(0, 200));
     ck('state218: 0 console/page errors across all state/data round-trip frames', window.__qerr.length === 0 && (W.__errs || []).length === 0 && (W2.__errs || []).length === 0 && (W3.__errs || []).length === 0, JSON.stringify(window.__qerr.slice(0, 4)) + JSON.stringify((W.__errs || []).slice(0, 2)));
     window.QA.scen['state218'] = { bad: bad };
   }
