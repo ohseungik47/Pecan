@@ -9313,7 +9313,7 @@ if(loaded)go();else window.addEventListener("load",go);})();</script>
         — 허브 '✓ 오늘 완료'(.hub-done) · 선택한 난이도/게임 칩(.level/.gpick[aria-pressed=true]):
           흰 글자 8게임 중 5.0 미만(memory 4.95 · touch 5.01 · stroop 4.99 · words 4.96 · trail 4.97)과
           짙은 글자 calc 4.98 → 게임별 --g-acc-fill(color-mix)로 5.2~5.8:1 (diff 6.66은 기존 --g-acc 그대로)
-        — 운동 말하기 테스트 '중강도' 알약(.ext-pill.on b): light 4.54 → --exercise 52% 믹스 ~5.5:1 (dark는 기존 64% 유지)
+        — 운동 말하기 테스트 '중강도' 알약(.ext-pill.on b) · 가이드 강도 행(.gd-introw.on b): light 4.54~4.90 → --exercise 52% 믹스 ~5.7:1 (dark는 기존 64% 유지)
      ③ 1024×768 큰 글자 게임 허브: 머리(kicker·제목·설명·순위표·미니목표·두뇌나이)와 추천 카드의 세로 여백만 압축
         — 첫 화면 카드 0장 → 1행(3장)이 들어와요(ko 733.7 · en/de 759.6 ≤ 768). 글자 크기·버튼 44px·카드 높이는 그대로.
      ===================================================================== */
@@ -9332,9 +9332,9 @@ if(loaded)go();else window.addEventListener("load",go);})();</script>
     :root:not([data-theme="light"]) .gscreen .level[aria-pressed="true"],
     :root:not([data-theme="light"]) .gscreen .gpick[aria-pressed="true"] { background: var(--g-acc-fill, var(--g-acc)) !important; }
   }
-  .ext-pill.on b { color: color-mix(in srgb, var(--exercise) 52%, var(--ink)); }
-  :root[data-theme="dark"] .ext-pill.on b { color: color-mix(in srgb, var(--exercise) 64%, var(--ink)); }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ext-pill.on b { color: color-mix(in srgb, var(--exercise) 64%, var(--ink)); } }
+  .ext-pill.on b, .gd-introw.on b { color: color-mix(in srgb, var(--exercise) 52%, var(--ink)); }
+  :root[data-theme="dark"] .ext-pill.on b, :root[data-theme="dark"] .gd-introw.on b { color: color-mix(in srgb, var(--exercise) 64%, var(--ink)); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ext-pill.on b, :root:not([data-theme="light"]) .gd-introw.on b { color: color-mix(in srgb, var(--exercise) 64%, var(--ink)); } }
   @media (min-width: 760px) and (max-height: 800px) {
     html.fs-large .gscreen .gs-body { padding-top: 4px; }
     html.fs-large .gscreen .hub-head { margin-top: 2px; margin-bottom: 6px; }
