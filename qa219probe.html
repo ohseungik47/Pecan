@@ -193,9 +193,43 @@
     }
   }
 
+
+  // ---------------- mode detail (element metrics for one vp/lang) ----------------
+  async function runDetail(){
+    var vp = (qs.get('vp') || '768x1024').split('x');
+    var langs = (qs.get('langs') || 'de,fr').split(',');
+    var dark = qs.get('dark') === '1';
+    for (var li=0; li<langs.length; li++){
+      var lang = langs[li];
+      var W = await load(lang, 1, +vp[0], +vp[1], true, dark ? 'dark' : 'light');
+      var d = {};
+      W.eval("try{ closeGames(); }catch(e){}"); await sleep(120);
+      W.eval("try{ showCat('home'); }catch(e){}"); await sleep(400);
+      // each tab
+      var tabs = ['diet','health','social','cognitive','exercise'];
+      d.tabs = {};
+      for (var t=0; t<tabs.length; t++){
+        var cat = tabs[t];
+        W.eval("try{ " + (cat==='exercise' ? "v191GoTab('exercise')" : "v191Open('" + cat + "','home')") + "; }catch(e){}");
+        await sleep(520);
+        d.tabs[cat] = J(W, "(function(){ var root=document.querySelector('.category[data-cat=\"" + cat + "\"]'); if(!root) return {missing:1}; var eg=root.querySelector('.exp-grid'); var xg=root.querySelector('.exg-grid'); function col(el){ return el?getComputedStyle(el).gridTemplateColumns:''; } var names=[].slice.call(root.querySelectorAll('.exp-name')).map(function(e){ var cs=getComputedStyle(e); var r=e.getBoundingClientRect(); return { t:(e.textContent||'').trim().slice(0,42), w:Math.round(r.width), sw:e.scrollWidth, cw:e.clientWidth, sh:e.scrollHeight, ch:e.clientHeight, fs:cs.fontSize, ow:cs.overflowWrap, hy:cs.hyphens, ws:cs.whiteSpace }; }); var tiles=[].slice.call(root.querySelectorAll('.exg .check-item')).filter(function(c){ return c.getBoundingClientRect().width>0; }).map(function(c){ var sp=[].slice.call(c.querySelectorAll('span')).filter(function(s){ return (s.textContent||'').trim(); })[0]; var r=c.getBoundingClientRect(); return { t:(sp?sp.textContent:'').trim().slice(0,40), w:Math.round(r.width), sw:sp?sp.scrollWidth:0, cw:sp?sp.clientWidth:0, h:Math.round(r.height), fs:sp?getComputedStyle(sp).fontSize:'' }; }); return { expGrid:col(eg), exgGrid:col(xg), expN:names.length, names:names, exgN:tiles.length, tiles:tiles, rootW:Math.round(root.getBoundingClientRect().width) }; })()");
+      }
+      // hub
+      W.eval("try{ openGames(); }catch(e){}"); await sleep(560);
+      d.hub = J(W, "(function(){ var g=document.querySelector('.hub-grid'); if(!g) return {missing:1}; var cards=[].slice.call(g.querySelectorAll('.hub-card')).map(function(c){ var r=c.getBoundingClientRect(); var kids={}; ['.hub-name','.hub-tag','.hub-desc','.hub-best','.hub-ico'].forEach(function(sel){ var e=c.querySelector(sel); if(!e) return; var er=e.getBoundingClientRect(); kids[sel]={ t:(e.textContent||'').replace(/\\s+/g,' ').trim().slice(0,44), w:Math.round(er.width), sw:e.scrollWidth, cw:e.clientWidth, sh:e.scrollHeight, ch:e.clientHeight, fs:getComputedStyle(e).fontSize }; }); var over=[]; [].slice.call(c.querySelectorAll('*')).forEach(function(e){ if(e.scrollWidth>e.clientWidth+1 && e.clientWidth>0) over.push((e.className||e.tagName).toString().slice(0,36)+' '+e.scrollWidth+'>'+e.clientWidth+' '+(e.textContent||'').replace(/\\s+/g,' ').trim().slice(0,24)); }); return { w:Math.round(r.width), h:Math.round(r.height), sw:c.scrollWidth, cw:c.clientWidth, kids:kids, over:over.slice(0,4) }; }); return { cols:getComputedStyle(g).gridTemplateColumns, n:cards.length, cards:cards.slice(0, 12) }; })()");
+      W.eval("try{ closeGames(); }catch(e){}"); await sleep(200);
+      // settings
+      W.eval("try{ openSettings(); }catch(e){}"); await sleep(520);
+      d.settings = J(W, "(function(){ var c=document.querySelector('#settings .sheet-card'); if(!c) return {missing:1}; var cr=c.getBoundingClientRect(); var rows=[].slice.call(document.querySelectorAll('#settings .set-row')).map(function(r){ var k=r.querySelector('.set-k'); var ts=r.querySelector('.tsel'); var kr=k?k.getBoundingClientRect():null; return { k:(k?k.textContent:'').trim(), kw:kr?Math.round(kr.width):0, kh:kr?Math.round(kr.height):0, ksw:k?k.scrollWidth:0, kcw:k?k.clientWidth:0, kfs:k?getComputedStyle(k).fontSize:'', rowW:Math.round(r.getBoundingClientRect().width), tselW:ts?Math.round(ts.getBoundingClientRect().width):0, btns:[].slice.call(r.querySelectorAll('button')).map(function(b){ return { t:(b.textContent||'').trim(), w:Math.round(b.getBoundingClientRect().width), h:Math.round(b.getBoundingClientRect().height), sw:b.scrollWidth, cw:b.clientWidth }; }) }; }); return { cardW:Math.round(cr.width), cardL:Math.round(cr.left), cardR:Math.round(cr.right), sh:c.scrollHeight, ch:c.clientHeight, rows:rows, langS:(document.querySelector('#langFold summary')||{}).textContent||'' }; })()");
+      d.errs = J(W, "window.__errs || []");
+      R.data[lang] = d;
+      log('detail ' + lang + ' done');
+    }
+  }
+
   async function run(){
     TEXT = await getText(); R.ts = 'len=' + TEXT.length;
-    if (R.mode === 'tab') await runTab(); else if (R.mode === 'gp') await runGp(); else if (R.mode === 'set') await runSet();
+    if (R.mode === 'tab') await runTab(); else if (R.mode === 'gp') await runGp(); else if (R.mode === 'set') await runSet(); else if (R.mode === 'detail') await runDetail();
     R.done = true; log('DONE ' + R.mode);
   }
   run().catch(function(e){ R.err = String((e && e.stack) || e); log('ERR ' + R.err); });
