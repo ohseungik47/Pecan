@@ -280,9 +280,12 @@
             d[MODS[mm][0]] = lowScan(W, MODS[mm][2], 5.05);
           }
           W.eval("document.querySelectorAll('.sheet.open,.lb-modal.open').forEach(function(e){ e.classList.remove('open'); });");
+          W.eval("try{ openGames(); openGame('memory'); }catch(e){}"); await sleep(1000);
+          d.m_gmem = lowScan(W, '#gameScreen', 5.05);
+          W.eval("try{ clearGameTimers(); }catch(e){} try{ closeGames(); }catch(e){}");
           d.errs = J(W, "window.__errs || []");
           R.data[THEME + '|' + vp.id + '|' + lang] = d;
-          var lows = steps.map(function(s){ var x=d[s[0]]; return s[0]+':'+(x&&x.n!==undefined?x.n:'?'); }).join(' ') + ' mods ' + ['m_guide','m_risk','m_brain','m_month'].map(function(k){ var x=d[k]; return k.slice(2)+':'+(x&&x.n!==undefined?x.n:'?'); }).join(' ');
+          var lows = steps.map(function(s){ var x=d[s[0]]; return s[0]+':'+(x&&x.n!==undefined?x.n:'?'); }).join(' ') + ' mods ' + ['m_guide','m_risk','m_brain','m_month','m_gmem'].map(function(k){ var x=d[k]; return k.slice(2)+':'+(x&&x.n!==undefined?x.n:'?'); }).join(' ');
           log('badge ' + THEME + ' ' + vp.id + ' ' + lang + ' done :: ' + lows);
         }
       }
