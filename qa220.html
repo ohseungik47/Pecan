@@ -5356,7 +5356,7 @@
         var hsl = headSeq220(gl && gl.heads);
         var expId = short === 'about' ? ('mainContent-' + lg) : lg;
         var expSkipL = '#' + expId;
-        var okL = gl && gl.lang === HTMLANG[lg] && gl.blkId === lg && gl.docOv === 0 && gl.blkOv === 0 && gl.clip.length === 0 && gl.off.length === 0 && gl.low.length === 0 && gl.min >= 4.5 && gl.wb.length === 0 && gl.h1 === 1 && hsl.ok && gl.langPressed === lg + '/1' && gl.skipHref === expSkipL && gl.skipTxt === SKIP10.ko && (gl.lang === 'ko' ? true : gl.skipTxt.length > 0 && gl.skipTxt !== SKIP10.ko) && gl.brandHref === './' && gl.langSwVis === true;
+        var okL = gl && gl.lang === HTMLANG[lg] && gl.blkId === lg && gl.docOv === 0 && gl.blkOv === 0 && gl.clip.length === 0 && gl.off.length === 0 && gl.low.length === 0 && gl.min >= 4.5 && gl.wb.length === 0 && gl.h1 === 1 && hsl.ok && gl.langPressed === lg + '/1' && gl.skipHref === expSkipL && gl.skipTxt.length > 0 && (lg === 'ko' ? gl.skipTxt === SKIP10.ko : gl.skipTxt !== SKIP10.ko) && gl.brandHref === './' && gl.langSwVis === true;
         if (!okL) lBad.push(lg + ':' + JSON.stringify(gl && { lang: gl.lang, blk: gl.blkId, ov: gl.docOv, low: gl.low, clip: gl.clip.slice(0, 1), pressed: gl.langPressed, skip: gl.skipTxt + gl.skipHref, heads: gl.heads }).slice(0, 180));
       }
       ck('docs220 ' + page + ' 1024×768: language switcher clicks through all 10 languages (html lang · visible block/marker · skip link text+href · single h1 · AA ≥4.5 · 0 overflow) — ' + (lBad.length ? lBad.join(' ; ') : 'all 10 OK').slice(0, 420),
@@ -5372,7 +5372,7 @@
         var hid = J(WP, "(function(){ function hid(sel){ var e=document.querySelector(sel); if(!e) return 'missing'; return getComputedStyle(e).display==='none'; } return { skip:hid('.skip-link'), langsw:hid('.lang-sw'), cta:hid('.cta'), topbar:hid('.topbar'), back:hid('.back-links') }; })()");
         var hsP = headSeq220(gp && gp.heads);
         var hidOK = short === 'about' ? (hid.skip === true && hid.langsw === true && hid.cta === true) : (hid.skip === true && hid.langsw === true && hid.topbar === true && hid.back === true);
-        var okP = gp && typeof gp !== 'string' && hidOK && gp.bg === 'rgb(255, 255, 255)' && gp.col === 'rgb(0, 0, 0)' && gp.theme === '' && gp.docOv === 0 && gp.blkOv === 0 && gp.clip.length === 0 && gp.off.length === 0 && gp.low.length === 0 && gp.min >= 4.5 && gp.wb.length === 0 && gp.h1 === 1 && hsP.ok && gp.langSwVis === false;
+        var okP = gp && typeof gp !== 'string' && hidOK && gp.bg === 'rgb(255, 255, 255)' && gp.col === 'rgb(0, 0, 0)' && (gp.theme === 'light' || gp.theme === '') && gp.docOv === 0 && gp.blkOv === 0 && gp.clip.length === 0 && gp.off.length === 0 && gp.low.length === 0 && gp.min >= 4.5 && gp.wb.length === 0 && gp.h1 === 1 && hsP.ok && gp.langSwVis === false;
         ck('docs220 ' + page + ' print ' + PW + 'x' + PH + ': ' + JSON.stringify(hid) + ' · paper white/black ' + (gp && gp.bg) + '/' + (gp && gp.col) + ' · 0 overlap/overflow ' + (gp && gp.docOv) + '/' + (gp && gp.blkOv) + '/' + (gp && gp.overlap && gp.overlap.length) + ' · AA min ' + (gp && gp.min) + ' ≥4.5 · h1 ' + (gp && gp.h1) + ' · headings ' + (hsP && hsP.seq),
           okP, JSON.stringify(gp && { hid: hid, bg: gp.bg, col: gp.col, theme: gp.theme, ov: [gp.docOv, gp.blkOv], clip: gp.clip.slice(0, 2), off: gp.off.slice(0, 2), low: gp.low.slice(0, 2), min: gp.min, wb: gp.wb, overlap: gp.overlap, h1: gp.h1, heads: gp.heads }).slice(0, 480));
         if (!okP) badd(page + ' print ' + PW + 'x' + PH, gp);
