@@ -9260,25 +9260,49 @@ if(loaded)go();else window.addEventListener("load",go);})();</script>
               · de 사회 필러 제목 3줄 → 2줄 clamp 잘림
             — 1024×768 실측: 허브 5열(162px) "Verarbeitungsgeschwi|ndigkeit"·"Zahlengedächtn|is"·"Subtraktionsaufgab|en"
               · 설정 라벨 64px "affichag|e"·"Visualizaç|ão"
-            ① 761~1023px(태블릿 세로·작은 태블릿): 필러 2열(≈310px) · 체크 3열(≈204px) — 긴 독일어 합성어도 한 줄
-            ② ≥761px 게임 허브: 카드 최소 240px auto-fit — 768은 2열(≈315px) · 1024는 3열(≈280px) · 넓은 화면은 4열.
+            ① 760~1023px(태블릿 세로·작은 태블릿 · v220에서 760 포함): 필러 2열(≈310px) · 체크 3열(≈204px) — 긴 독일어 합성어도 한 줄
+            ② ≥760px 게임 허브: 카드 최소 240px auto-fit — 768은 2열(≈315px) · 1024는 3열(≈280px) · 넓은 화면은 4열.
               (기존 ≥760 5열 !important 는 10게임을 2행으로 두려던 v199 규칙 — 큰 글자에서는 116~162px로 좁아져
                "Verarbeitungsgeschwindigkeit"(167px)가 카드(내용 폭 130~170px)를 넘었어요)
-            ③ ≥761px 설정 라벨(.set-k): 내용 폭(64~150px) — 64px 고정에서 "Mode d’affichage"의 "affichage"가
+            ③ ≥760px 설정 라벨(.set-k): 내용 폭(64~150px) — 64px 고정에서 "Mode d’affichage"의 "affichage"가
               단어 중간에서 끊겼어요(버튼 줄은 그대로 넉넉해요)
             ④ 가이드 카드(.rk-card) 제목 h4: 제목·배지(em) 줄바꿈 허용 — de 인지 가이드 배지가 카드 밖으로 13px 넘침
             — 667×375 가로 폰(≤760 모바일 레이아웃)·390·320·일반(fs=0)·쉬운 화면은 그대로예요.
      ===================================================================== */
-  @media (min-width: 761px) and (max-width: 1023px) {
+  @media (min-width: 760px) and (max-width: 1023px) {
     html.fs-large .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     html.fs-large .exg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   }
-  @media (min-width: 761px) {
+  @media (min-width: 760px) {
     html.fs-large .gscreen .hub-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important; }
     html.fs-large #settings .set-k { width: auto; min-width: 64px; max-width: 150px; flex: 0 0 auto; }
   }
   html.fs-large .rk-card h4 { flex-wrap: wrap; gap: 4px 8px; }
   html.fs-large .rk-card h4 em { max-width: 100%; }
+
+  /* =====================================================================
+     v220 · 중간 폭(481~760px) 큰 글자 허브 + 1024×768 가로 큰 글자 설정 시트 마감
+            — 481~759px 큰 글자(fs-large): 760px 미만은 모바일 레이아웃(481·557·591·600·720·759 실측 0 mid-word)이지만
+              게임 허브가 2열로 좁아지는 481~543px에서 de 허브 태그 "Verarbeitungsgeschwindigkeit"(필요 190px)가
+              카드 안(약 160px)에서 끊겼어요 → 허브를 카드 최소 248px auto-fit으로: 내용 폭이 모자라면 1열, 544px부터 2열.
+            — 760px 큰 글자: 데스크톱(≥760) 그리드가 켜지는데 v219 보완은 761px부터여서
+              허브 5열·필러 4열·체크 5열·설정 라벨 64px이 그대로 걸렸어요(768×1024와 같은 증상)
+              → 위 v219 미디어 경계를 761px→760px로 넓혀 760px도 같은 2열/3열·허브 auto-fit·라벨 내용 폭을 받아요.
+            — 1024×768 등 가로(높이 ≤800px) 큰 글자 설정 시트: 카드 내용 640px > 보이는 높이 588px로
+              백업·초기화·푸터 링크까지 52~32px 스크롤이 필요했어요 → 카드·머리글·안내문·그룹·행의 세로 여백만 줄여 스크롤 0.
+              버튼 최소 높이 44px · 가로 배치 · 색 · 글자 크기는 그대로예요.
+     ===================================================================== */
+  @media (min-width: 481px) and (max-width: 759px) {
+    html.fs-large .gscreen .hub-grid { grid-template-columns: repeat(auto-fit, minmax(248px, 1fr)) !important; }
+  }
+  @media (min-width: 760px) and (max-height: 800px) {
+    html.fs-large #settings .sheet-card { padding-bottom: 8px; }
+    html.fs-large #settings .sheet-head { padding-top: 10px; padding-bottom: 2px; margin-bottom: 2px; }
+    html.fs-large #settings .set-lede { margin-bottom: 4px; }
+    html.fs-large #settings .set-group { margin-bottom: 6px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+    html.fs-large #settings .set-row { padding: 1px 0; }
+    html.fs-large #settings .set-reset { margin-top: 0; }
+  }
 </style>
 <script>
   /* v147: 저장된 화면 모드(다크·고대비·큰 글자·쉬운 화면)를 첫 페인트 전에 html에 먼저 적용해요 — 새로고침 때 기본(라이트) 화면이 한 프레임 깜빡이는 현상 방지.
