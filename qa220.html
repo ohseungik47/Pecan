@@ -5174,7 +5174,7 @@
         if (T.wb.length) badd(VID + ' ' + lang + ' midword', T.wb.slice(0, 4));
         // ---- fix assertions ----
         var hubOK = FIX.hubGrid && FIX.hubCards === 10 && ((VID === '481x800') ? FIX.hubGrid.tracks === 1 : (VID === '720x1280' ? FIX.hubGrid.tracks === 2 : FIX.hubGrid.tracks === 2));
-        ck('tab220 fix ' + VID + ' ' + lang + ': game hub ' + (VID === '481x800' ? 'auto-fit 248 → 1 column' : '2 columns') + ' (' + (FIX.hubGrid && FIX.hubGrid.gtc) + ') · 10 cards', hubOK, JSON.stringify({ g: FIX.hubGrid, n: FIX.hubCards }).slice(0, 240));
+        ck('tab220 fix ' + VID + ' ' + lang + ': game hub ' + (VID === '481x800' ? 'auto-fit 242 → 1 column' : '2 columns') + ' (' + (FIX.hubGrid && FIX.hubGrid.gtc) + ') · 10 cards', hubOK, JSON.stringify({ g: FIX.hubGrid, n: FIX.hubCards }).slice(0, 240));
         if (!hubOK) badd(VID + ' hub ' + lang, FIX.hubGrid);
         if (VID === '760x1024') {
           var egOK = FIX.exp_diet && FIX.exp_diet.tracks === 2 && FIX.exp_health && FIX.exp_health.tracks === 2 && FIX.exg_health && FIX.exg_health.tracks === 3;
