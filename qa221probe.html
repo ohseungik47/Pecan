@@ -133,7 +133,7 @@
   // generic scroll / bottom clearance measurement for a scope (document · .gscreen · sheet-card)
   function scrollM(W, sel, vw, vh){
     var code = "(function(){ var VW=" + vw + ", VH=" + vh + "; var scope=document.querySelector('" + sel + "'); if(!scope) return {missing:true}; var d=document;" +
-      "function vis(el){ if(!el||el.nodeType!==1) return false; if(el.closest('.sr-only,.visually-hidden,.lg-sr,[aria-hidden=\"true\"]')) return false; var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0) return false; var r=el.getBoundingClientRect(); if(r.width<0.5||r.height<0.5) return false; var a=el; while(a&&a!==d.body){ if(a.hidden) return false; a=a.parentElement; } return true; }" +
+      "function vis(el){ if(!el||el.nodeType!==1) return false; if(el.closest('details:not([open])') && !el.closest('summary')) return false; if(el.closest('.sr-only,.visually-hidden,.lg-sr,[aria-hidden=\"true\"]')) return false; var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0) return false; var r=el.getBoundingClientRect(); if(r.width<0.5||r.height<0.5) return false; var a=el; while(a&&a!==d.body){ if(a.hidden) return false; a=a.parentElement; } return true; }" +
       "var sc=null, p=scope; while(p&&p.nodeType===1){ var pcs=getComputedStyle(p); if((pcs.overflowY==='auto'||pcs.overflowY==='scroll') && p.scrollHeight>p.clientHeight+1){ sc=p; break; } p=p.parentElement; }" +
       "var isDoc=false; if(!sc){ sc=d.scrollingElement||d.documentElement; isDoc=true; }" +
       "var top0=sc.scrollTop; sc.scrollTop=0; var sh=sc.scrollHeight, ch=sc.clientHeight, max=Math.max(0, sh-ch);" +
