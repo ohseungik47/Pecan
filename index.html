@@ -9251,6 +9251,34 @@ if(loaded)go();else window.addEventListener("load",go);})();</script>
     html.fs-large #settings .set-k { width: auto; }
     html.fs-large .crs-txt { flex: 1 1 calc(100% - 48px); }
   }
+
+  /* =====================================================================
+     v219 · 큰 글자(fs-large · zoom 1.12) 태블릿(768×1024)·가로(1024×768)에서 낱말이 중간에서 끊기던 문제 정리
+            — 768×1024 실측: 허브 5열(116px) "Verarbeitungs|geschwindigkeit"·"Zahlenged|ächtnis"·"Correspon|dance"
+              · 필러 4열(150px) "Doppelaufgab|e"·"apprentissage|s"·"ultraprocesad|os"·"entrenamient|o"
+              · 체크 4열(151px) "Vorsorgeuntersuchu|ng" · 설정 라벨 64px "affichag|e"·"Visualizaç|ão"
+              · de 사회 필러 제목 3줄 → 2줄 clamp 잘림
+            — 1024×768 실측: 허브 5열(162px) "Verarbeitungsgeschwi|ndigkeit"·"Zahlengedächtn|is"·"Subtraktionsaufgab|en"
+              · 설정 라벨 64px "affichag|e"·"Visualizaç|ão"
+            ① 761~1023px(태블릿 세로·작은 태블릿): 필러 2열(≈310px) · 체크 3열(≈204px) — 긴 독일어 합성어도 한 줄
+            ② ≥761px 게임 허브: 카드 최소 240px auto-fit — 768은 2열(≈315px) · 1024는 3열(≈280px) · 넓은 화면은 4열.
+              (기존 ≥760 5열 !important 는 10게임을 2행으로 두려던 v199 규칙 — 큰 글자에서는 116~162px로 좁아져
+               "Verarbeitungsgeschwindigkeit"(167px)가 카드(내용 폭 130~170px)를 넘었어요)
+            ③ ≥761px 설정 라벨(.set-k): 내용 폭(64~150px) — 64px 고정에서 "Mode d’affichage"의 "affichage"가
+              단어 중간에서 끊겼어요(버튼 줄은 그대로 넉넉해요)
+            ④ 가이드 카드(.rk-card) 제목 h4: 제목·배지(em) 줄바꿈 허용 — de 인지 가이드 배지가 카드 밖으로 13px 넘침
+            — 667×375 가로 폰(≤760 모바일 레이아웃)·390·320·일반(fs=0)·쉬운 화면은 그대로예요.
+     ===================================================================== */
+  @media (min-width: 761px) and (max-width: 1023px) {
+    html.fs-large .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    html.fs-large .exg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  }
+  @media (min-width: 761px) {
+    html.fs-large .gscreen .hub-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important; }
+    html.fs-large #settings .set-k { width: auto; min-width: 64px; max-width: 150px; flex: 0 0 auto; }
+  }
+  html.fs-large .rk-card h4 { flex-wrap: wrap; gap: 4px 8px; }
+  html.fs-large .rk-card h4 em { max-width: 100%; }
 </style>
 <script>
   /* v147: 저장된 화면 모드(다크·고대비·큰 글자·쉬운 화면)를 첫 페인트 전에 html에 먼저 적용해요 — 새로고침 때 기본(라이트) 화면이 한 프레임 깜빡이는 현상 방지.
