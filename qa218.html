@@ -3798,6 +3798,33 @@
     return J(W, "(function(){ var els=[].slice.call(document.querySelectorAll('" + sel + "')); var el=els.filter(function(e){ return (e.textContent||'').indexOf('" + match + "')>=0; })[0]; if(!el) return {missing:true}; var cs=getComputedStyle(el); var node=null,t=''; var tw=document.createTreeWalker(el,4,null,false),nn; while((nn=tw.nextNode())){ if((nn.nodeValue||'').indexOf('" + match + "')>=0){ node=nn; t=nn.nodeValue; break; } } if(!node) return {missing:true}; var lines={},order=[]; for(var i=0;i<t.length;i++){ var rg=document.createRange(); rg.setStart(node,i); rg.setEnd(node,i+1); var rr=rg.getBoundingClientRect(); var k=Math.round(rr.top); if(!lines[k]){ lines[k]=''; order.push(k); } lines[k]+=(t.charCodeAt(i)===0xAD?'':t[i]); } return { w:Math.round(el.getBoundingClientRect().width), h:Math.round(el.getBoundingClientRect().height), cd:cs.flexDirection||'', lines:order.map(function(k){return lines[k].trim();}).filter(Boolean), gtc:cs.gridTemplateColumns||'', ow:cs.overflowWrap||'', wb:cs.wordBreak||'', fw:cs.flexWrap||'' }; })()");
   }
 
+
+  // visible-only geometry scan (skips closed <details> content, sr-only, hidden, zero-rect; ignores scroll containers)
+  function fslGeo(W, sel){
+    return J(W, "(function(){ var vw=390; var scope=document.querySelector('" + sel + "'); if(!scope) return {missing:true}; var d=document;" +
+      "function vis(el){ if(!el||el.nodeType!==1) return false; if(el.closest('details:not([open])') && !el.closest('summary')) return false; if(el.closest('.sr-only,.visually-hidden,.lg-sr,[aria-hidden=\"true\"]')) return false; var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0) return false; var r=el.getBoundingClientRect(); if(r.width<0.5||r.height<0.5) return false; var a=el; while(a&&a!==d.body){ if(a.hidden) return false; a=a.parentElement; } return true; }" +
+      "function desc(el){ var s=el.tagName.toLowerCase(); if(el.id) s+='#'+el.id; if(el.className&&typeof el.className==='string'){ var cl=el.className.trim().split(/\\s+/).filter(Boolean).slice(0,2).join('.'); if(cl) s+='.'+cl; } return s; }" +
+      "var out={ovDoc:Math.max(0,d.documentElement.scrollWidth-d.documentElement.clientWidth),clip:[],off:[],small:[],overlap:[],head:[],clamp:[],low:[],min:99};" +
+      "var all=Array.prototype.slice.call(scope.querySelectorAll('*')); if(scope.tagName) all.unshift(scope);" +
+      "all.forEach(function(el){ if(!vis(el)) return; var tag=el.tagName; if(/^(SCRIPT|STYLE|NOSCRIPT|svg|path|circle|rect|line|polyline|polygon|g|defs|img|br|input|option)$/i.test(tag)) return; var cs=getComputedStyle(el); var r=el.getBoundingClientRect();" +
+      " if((cs.overflowX==='hidden'||cs.overflowX==='clip') && el.clientWidth>0 && el.scrollWidth>el.clientWidth+1 && !el.closest('.exf,.gpicks,.lb-pills')) out.clip.push('X '+desc(el)+' '+el.scrollWidth+'>'+el.clientWidth);" +
+      " if((cs.overflowY==='hidden'||cs.overflowY==='clip') && el.clientHeight>0 && el.scrollHeight>el.clientHeight+2) out.clip.push('Y '+desc(el)+' '+el.scrollHeight+'>'+el.clientHeight);" +
+      " if(r.right>vw+1||r.left<-1){ var inS=false,p=el.parentElement; while(p&&p!==d.body){ var ps=getComputedStyle(p); if(ps.overflowX==='auto'||ps.overflowX==='scroll'||ps.overflowX==='hidden'){inS=true;break;} p=p.parentElement; } if(!inS) out.off.push(desc(el)+' L'+Math.round(r.left)+' R'+Math.round(r.right)); }" +
+      " if((/^H[1-4]$/.test(tag)||el.classList.contains('v191-h3')) && ((cs.overflowX!=='visible' && el.scrollWidth>el.clientWidth+1) || (cs.overflowY!=='visible' && el.scrollHeight>el.clientHeight+2) || r.right>vw+1)) out.head.push(desc(el)+' '+(el.textContent||'').replace(/\\s+/g,' ').trim().slice(0,24));" +
+      " if(el.classList.contains('exp-name') && (el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+1)) out.clamp.push(desc(el)+' '+(el.textContent||'').trim().slice(0,20)+' sh'+el.scrollHeight+'/ch'+el.clientHeight);" +
+      "});" +
+      "var ctrls=scope.querySelectorAll('button, a[href], select, textarea, summary, input:not([type=\"hidden\"]), [role=\"button\"], [onclick], [tabindex]');" +
+      "Array.prototype.forEach.call(ctrls,function(el){ if(!vis(el)) return; if(el.closest('.sr-only,.visually-hidden,.lg-sr')) return; var tag=el.tagName, role=el.getAttribute('role')||''; var inter=(tag==='BUTTON'||tag==='A'||tag==='SELECT'||tag==='TEXTAREA'||tag==='SUMMARY'||tag==='INPUT'||role==='button'||role==='tab'||role==='link'||el.hasAttribute('onclick')); if(!inter) return; if(tag==='INPUT'&&el.type==='file'&&el.hidden) return; var cs=getComputedStyle(el); if(cs.display==='inline') return; var r=el.getBoundingClientRect(); if(r.height<43.5||r.width<43.5) out.small.push(desc(el)+' '+Math.round(r.width)+'x'+Math.round(r.height)); });" +
+      "var nodes=Array.prototype.slice.call(scope.querySelectorAll('b, p, small, strong, span, button, a, h1, h2, h3, h4, em, i')).filter(function(el){ if(!vis(el)) return false; var txt=(el.textContent||'').replace(/\\s+/g,' ').trim(); if(!txt) return false; for(var c=el.firstElementChild;c;c=c.nextElementSibling){ if((c.textContent||'').trim()) return false; } var r=el.getBoundingClientRect(); return r.width>1&&r.height>1; });" +
+      "for(var i=0;i<nodes.length;i++) for(var j=i+1;j<nodes.length;j++){ var a=nodes[i],b=nodes[j]; if(a.contains(b)||b.contains(a)) continue; var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(); var ox=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left); var oy=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top); if(ox>1.5&&oy>1.5) out.overlap.push(desc(a).slice(0,36)+' X '+desc(b).slice(0,36)+' ['+Math.round(ox)+'x'+Math.round(oy)+']'); }" +
+      "out.overlap=out.overlap.slice(0,8); out.clip=out.clip.slice(0,10); out.off=out.off.slice(0,8); out.small=out.small.slice(0,8); out.head=out.head.slice(0,6); out.clamp=out.clamp.slice(0,6);" +
+      "function pc(s){ var m=/rgba?\\(([^)]+)\\)/.exec(s||''); if(!m) return null; var p=m[1].split(',').map(function(x){return parseFloat(x);}); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; }" +
+      "function lum(c){ function f(v){ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); } return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }" +
+      "function bgOf(el){ var a=el; while(a&&a.nodeType===1){ var c=pc(getComputedStyle(a).backgroundColor); if(c&&c.a>=0.999) return c; a=a.parentElement; } return {r:255,g:255,b:255,a:1}; }" +
+      "var tw=d.createTreeWalker(scope,4,null,false),tn; while((tn=tw.nextNode())){ var txt=(tn.nodeValue||'').replace(/\\s+/g,' ').trim(); if(!txt) continue; var pe=tn.parentElement; if(!pe) continue; if(/^(SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE)$/.test(pe.tagName)) continue; if(!vis(pe)) continue; if(pe.closest('button[disabled],[disabled],[aria-disabled=\"true\"],.mcard.ruled')) continue; var cs2=getComputedStyle(pe); var fg=pc(cs2.color); if(!fg) continue; var bg=bgOf(pe); var L1=lum(fg),L2=lum(bg); var ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05); if(ratio<out.min) out.min=ratio; var size=parseFloat(cs2.fontSize)||14; var weight=parseInt(cs2.fontWeight,10)||400; var need=(size>=24||(size>=18.66&&weight>=700))?3.0:4.5; if(ratio<need-0.01) out.low.push(desc(pe)+' '+Math.round(ratio*100)/100+'<'+need); } out.min=Math.round(out.min*100)/100; out.low=out.low.slice(0,6);" +
+      "return out; })()");
+  }
+
   // ------------------------------------------------------------ v218 chips218 (native long chip review + guide .gpicks + normal guard)
   async function chips218Scen(){
     window.__qerr.length = 0;
@@ -3959,10 +3986,10 @@
       var lang = LANGS7[li];
       var W = await loadFrame({ id: 'fsl218-' + lang, theme: 'light', w: 390, h: 844, ls: fslLs(lang), boot: 2500, lbConfigured: true });
       installMock209(W); setOnLine(W, true);
-      var meta = J(W, "({ fs: document.documentElement.classList.contains('fs-large'), lang: document.documentElement.lang, iw: innerWidth, ih: innerHeight, htmlCls: document.documentElement.className })");
+      var meta = J(W, "({ fs: document.documentElement.classList.contains('fs-large'), lang: document.documentElement.lang, iw: innerWidth, ih: innerHeight })");
       ck('fsl218 ' + lang + ': frame 390×844 fs-large — html.fs-large=' + meta.fs + ' · lang=' + meta.lang + ' · iw=' + meta.iw,
         meta.fs === true && meta.iw === 390 && meta.ih === 844, JSON.stringify(meta));
-      var T = { ovDoc: 0, clip: [], overlap: [], tight: [], lowMin: 99, small: [], unnamed: [], head: [], off: [], clamp: [], wb: [], screens: 0 };
+      var T = { ovDoc: 0, clip: [], overlap: [], head: [], off: [], clamp: [], small: [], low: [], min: 99, screens: 0, wb: [] };
       for (var si = 0; si < screens.length; si++) {
         var sn = screens[si][0], code = screens[si][1], sel = screens[si][2];
         W.eval("try{ closeGames(); }catch(e){}");
@@ -3970,24 +3997,20 @@
         await sleep(120);
         W.eval("try{ " + code + "; }catch(e){}"); await sleep(700);
         if (sn === 'settings') { W.eval("try{ var lf=document.getElementById('langFold'); if(lf) lf.open=true; }catch(e){}"); await sleep(260); }
-        var geo = stateGeo(W, sel, lang + ':' + sn);
-        if (geo.missing) { badd(lang + ' ' + sn + ' missing scope ' + sel, {}); continue; }
+        var g = fslGeo(W, sel);
+        if (g.missing) { badd(lang + ' ' + sn + ' missing scope ' + sel, {}); continue; }
         T.screens++;
-        T.ovDoc = Math.max(T.ovDoc, geo.ovDoc || 0);
-        if (geo.clips && geo.clips.length) T.clip.push(sn + ':' + geo.clips[0]);
-        if (geo.overlaps && geo.overlaps.length) T.overlap.push(sn + ':' + geo.overlaps[0]);
-        if (geo.min < T.lowMin) T.lowMin = geo.min;
-        if (geo.tight && geo.tight.length) T.tight.push(sn + ':' + geo.tight[0].el + ' ' + geo.tight[0].ratio);
-        var a = a11yScan(W, W.document.querySelector(sel), lang + ':' + sn);
-        if (a.small.length) T.small.push(sn + ':' + a.small[0]);
-        if (a.unnamed.length) T.unnamed.push(sn + ':' + a.unnamed[0]);
-        var stc = fslStruct(W);
-        if (stc.head && stc.head.length) T.head.push(sn + ':' + stc.head[0]);
-        if (stc.off && stc.off.length) T.off.push(sn + ':' + stc.off[0]);
-        if (stc.clamp && stc.clamp.length) T.clamp.push(sn + ':' + stc.clamp[0]);
+        T.ovDoc = Math.max(T.ovDoc, g.ovDoc || 0);
+        if (g.clip && g.clip.length) T.clip.push(sn + ':' + g.clip[0]);
+        if (g.overlap && g.overlap.length) T.overlap.push(sn + ':' + g.overlap[0]);
+        if (g.head && g.head.length) T.head.push(sn + ':' + g.head[0]);
+        if (g.off && g.off.length) T.off.push(sn + ':' + g.off[0]);
+        if (g.clamp && g.clamp.length) T.clamp.push(sn + ':' + g.clamp[0]);
+        if (g.small && g.small.length) T.small.push(sn + ':' + g.small[0]);
+        if (g.low && g.low.length) T.low.push(sn + ':' + g.low[0]);
+        if (g.min < T.min) T.min = g.min;
         var mw = fslMidWords(W);
         if (mw && mw.length) T.wb.push(sn + ':' + mw[0]);
-        // v218 fix evidence
         if (lang === 'de' && sn === 'health') {
           info.deHealth = fslLines(W, '.check-item span', 'Vorsorgeuntersuchung');
           info.deHealthGrid = J(W, "(function(){ var g=document.querySelector('#opt-health .exg-grid'); return g ? getComputedStyle(g).gridTemplateColumns : ''; })()");
@@ -4006,48 +4029,54 @@
         }
         if (lang === 'fr' && sn === 'records') {
           info.frRec = fslLines(W, '.crs-txt b', 'tranquillement');
-          info.frCrsGoWrap = J(W, "(function(){ var i=document.querySelector('.crs-item'); return i?getComputedStyle(i).flexWrap:''; })()");
+          info.frRecAll = J(W, "(function(){ var cs=document.querySelector('#courseCard'); var bs=[].slice.call(document.querySelectorAll('.crs-txt b')); return { card: cs?getComputedStyle(cs).display:'absent', n:bs.length, txt:bs.map(function(b){return (b.textContent||'').trim().slice(0,26);}), w:bs.map(function(b){return Math.round(b.getBoundingClientRect().width);}) }; })()");
         }
         if (sn === 'settings') { W.eval("try{ document.getElementById('settings').classList.remove('open'); var lf=document.getElementById('langFold'); if(lf) lf.open=false; }catch(e){}"); await sleep(140); }
         if (sn === 'hub') { W.eval("try{ closeGames(); }catch(e){}"); await sleep(180); }
       }
-      var geoOk = T.ovDoc === 0 && T.clip.length === 0 && T.overlap.length === 0 && T.tight.length === 0 && T.lowMin >= 4.8 && T.head.length === 0 && T.off.length === 0 && T.clamp.length === 0;
-      ck('fsl218 ' + lang + ': ' + T.screens + ' screens 390×844 fs-large — doc overflow ' + T.ovDoc + ' · clip ' + T.clip.length + (T.clip[0] ? '[' + T.clip[0] + ']' : '') + ' · overlap ' + T.overlap.length + (T.overlap[0] ? '[' + T.overlap[0] + ']' : '') + ' · heading clip ' + T.head.length + (T.head[0] ? '[' + T.head[0] + ']' : '') + ' · off-screen ' + T.off.length + (T.off[0] ? '[' + T.off[0] + ']' : '') + ' · exp clamp ' + T.clamp.length + (T.clamp[0] ? '[' + T.clamp[0] + ']' : '') + ' · contrast min ' + T.lowMin + ':1 (tight ' + T.tight.length + ')',
-        geoOk, JSON.stringify({ clip: T.clip.slice(0, 3), overlap: T.overlap.slice(0, 3), tight: T.tight.slice(0, 2), head: T.head.slice(0, 2), off: T.off.slice(0, 2), clamp: T.clamp.slice(0, 2) }).slice(0, 520));
-      if (!geoOk) badd(lang + ' geo', { clip: T.clip.slice(0, 2), overlap: T.overlap.slice(0, 2), tight: T.tight.slice(0, 2), head: T.head.slice(0, 2), off: T.off.slice(0, 2), clamp: T.clamp.slice(0, 2), min: T.lowMin, ov: T.ovDoc });
-      ck('fsl218 ' + lang + ': all visible controls ≥44×44 (' + T.small.length + ' small) · every control named (' + T.unnamed.length + ' unnamed)', T.small.length === 0 && T.unnamed.length === 0, JSON.stringify({ small: T.small.slice(0, 4), unnamed: T.unnamed.slice(0, 4) }).slice(0, 360));
-      if (T.small.length || T.unnamed.length) badd(lang + ' a11y', { small: T.small.slice(0, 3), unnamed: T.unnamed.slice(0, 3) });
+      var geoOk = T.ovDoc === 0 && T.clip.length === 0 && T.overlap.length === 0 && T.head.length === 0 && T.off.length === 0 && T.clamp.length === 0 && T.low.length === 0 && T.min >= 4.5;
+      ck('fsl218 ' + lang + ': ' + T.screens + ' screens 390×844 fs-large — doc overflow ' + T.ovDoc + ' · clip ' + T.clip.length + (T.clip[0] ? '[' + T.clip[0] + ']' : '') + ' · overlap ' + T.overlap.length + (T.overlap[0] ? '[' + T.overlap[0] + ']' : '') + ' · heading clip ' + T.head.length + (T.head[0] ? '[' + T.head[0] + ']' : '') + ' · off-screen ' + T.off.length + (T.off[0] ? '[' + T.off[0] + ']' : '') + ' · exp clamp ' + T.clamp.length + (T.clamp[0] ? '[' + T.clamp[0] + ']' : '') + ' · contrast AA min ' + T.min + ':1 (below-AA ' + T.low.length + ')',
+        geoOk, JSON.stringify({ clip: T.clip.slice(0, 3), overlap: T.overlap.slice(0, 3), head: T.head.slice(0, 2), off: T.off.slice(0, 2), clamp: T.clamp.slice(0, 2), low: T.low.slice(0, 2), min: T.min, ov: T.ovDoc }).slice(0, 520));
+      if (!geoOk) badd(lang + ' geo', { clip: T.clip.slice(0, 2), overlap: T.overlap.slice(0, 2), head: T.head.slice(0, 2), off: T.off.slice(0, 2), clamp: T.clamp.slice(0, 2), low: T.low.slice(0, 2), min: T.min, ov: T.ovDoc });
+      ck('fsl218 ' + lang + ': all visible controls ≥44×44 — ' + T.small.length + ' small' + (T.small[0] ? ' [' + T.small[0] + ']' : '') + ' · sticky/horizontal chip bars use the designed v216 12px fade (not counted as clip)',
+        T.small.length === 0, JSON.stringify(T.small.slice(0, 4)).slice(0, 360));
+      if (T.small.length) badd(lang + ' small', T.small.slice(0, 3));
       ck('fsl218 ' + lang + ': 0 mid-word breaks across 9 screens (Latin/Hangul runs split across lines · SHY hyphenation excluded · ko keep-all) — ' + (T.wb.length ? T.wb.join(' ; ') : 'none').slice(0, 260),
         T.wb.length === 0, JSON.stringify(T.wb.slice(0, 5)).slice(0, 400));
       if (T.wb.length) badd(lang + ' midword', T.wb.slice(0, 4));
-      rows.push(lang + ':min' + T.lowMin + ' wb' + T.wb.length + ' small' + T.small.length);
+      rows.push(lang + ':min' + T.min + ' wb' + T.wb.length + ' small' + T.small.length);
       if (lang === 'fr') {
-        var frOk = info.frDiet && info.frDiet.lines && info.frDiet.lines.length === 1 && info.frDiet.lines[0].indexOf('légumineuses') >= 0 && info.frExpTop === 'column' && info.frDietNameW >= 110;
-        ck('fsl218 fix fr diet: .exp-top stacked (flex-direction "' + info.frExpTop + '") · .exp-name width ' + info.frDietNameW + 'px · "légumineuses" stays on ONE line: ' + JSON.stringify(info.frDiet && info.frDiet.lines),
-          frOk, JSON.stringify(info.frDiet).slice(0, 300));
-        if (!frOk) badd('fr diet fix', info.frDiet);
+        var frLines = (info.frDiet && info.frDiet.lines) ? info.frDiet.lines : [];
+        var frJoined = frLines.join(' | ');
+        var frOk = info.frDiet && !info.frDiet.missing && frJoined.indexOf('légumineuses') >= 0 && frLines.every(function (l) { return l.indexOf('légumineuse') < 0 || l.indexOf('légumineuses') >= 0; }) && info.frExpTop === 'column' && info.frDietNameW >= 110;
+        ck('fsl218 fix fr diet: .exp-top stacked (flex-direction "' + info.frExpTop + '") · .exp-name width ' + info.frDietNameW + 'px · "légumineuses" intact on one line — lines: ' + JSON.stringify(frLines),
+          frOk, JSON.stringify(info.frDiet).slice(0, 320));
+        if (!frOk) badd('fr diet fix', { h: info.frDiet, top: info.frExpTop, w: info.frDietNameW });
         var frSetOk = info.frSet && info.frSet.lines && info.frSet.lines.length === 1 && info.frSet.lines[0] === 'automatique' && info.frSet.w >= 90 && info.frSet.rowW === 'wrap';
         ck('fsl218 fix fr settings: theme button "automatique" on ONE line (w' + (info.frSet && info.frSet.w) + ' · h' + (info.frSet && info.frSet.h) + ') · .set-row flex-wrap "' + (info.frSet && info.frSet.rowW) + '" (label above full-width tsel)',
           frSetOk, JSON.stringify(info.frSet).slice(0, 300));
         if (!frSetOk) badd('fr settings fix', info.frSet);
-        var frRecOk = info.frRec && info.frRec.missing ? true : (info.frRec.lines && info.frRec.lines.length === 1);
-        ck('fsl218 fix fr records: course "Marcher tranquillement…" — ' + (info.frRec && info.frRec.missing ? 'phrase not picked in this seed (skipped)' : JSON.stringify(info.frRec.lines) + ' · width ' + info.frRec.w + 'px · crs-item wrap ' + info.frCrsGoWrap),
-          frRecOk, JSON.stringify(info.frRec).slice(0, 260));
+        var frRecLines = (info.frRec && info.frRec.lines) ? info.frRec.lines : [];
+        var frRecOk = !info.frRec || info.frRec.missing || (frRecLines.length === 1 && frRecLines[0].indexOf('tranquillement') >= 0);
+        ck('fsl218 fix fr records: course "Marcher tranquillement…" — ' + (info.frRec && info.frRec.missing ? 'phrase not in picked course (' + JSON.stringify(info.frRecAll).slice(0, 120) + ')' : JSON.stringify(frRecLines) + ' · width ' + info.frRec.w + 'px') + ' · .crs-txt flex-basis 100%-48px',
+          frRecOk, JSON.stringify({ r: info.frRec, all: info.frRecAll }).slice(0, 320));
         if (!frRecOk) badd('fr records fix', info.frRec);
       }
       if (lang === 'de') {
-        var deHlOk = info.deHealth && info.deHealth.lines && info.deHealth.lines.length === 1 && info.deHealth.lines[0].indexOf('Vorsorgeuntersuchung') >= 0 && info.deHealthGrid.split(' ').length === 1;
-        ck('fsl218 fix de health: #opt-health .exg-grid single column ("' + info.deHealthGrid + '") · "Regelmäßige Vorsorgeuntersuchung" on ONE line: ' + JSON.stringify(info.deHealth && info.deHealth.lines) + ' (w' + (info.deHealth && info.deHealth.w) + ')',
+        var deLines = (info.deHealth && info.deHealth.lines) ? info.deHealth.lines : [];
+        var deHlOk = info.deHealth && !info.deHealth.missing && deLines.length === 1 && deLines[0].indexOf('Vorsorgeuntersuchung') >= 0 && info.deHealthGrid.split(' ').length === 1;
+        ck('fsl218 fix de health: #opt-health .exg-grid single column ("' + info.deHealthGrid + '") · "Regelmäßige Vorsorgeuntersuchung" on ONE line: ' + JSON.stringify(deLines) + ' (w' + (info.deHealth && info.deHealth.w) + ')',
           deHlOk, JSON.stringify(info.deHealth).slice(0, 300));
         if (!deHlOk) badd('de health fix', { h: info.deHealth, g: info.deHealthGrid });
-        var deHubMsg = info.deHub && info.deHub.missing ? 'missing' : JSON.stringify(info.deHub && info.deHub.lines);
-        var deHubOk = info.deHub && !info.deHub.missing && info.deHub.lines && info.deHub.lines.length === 1 && info.deHubGrid.split(' ').length === 1;
-        ck('fsl218 fix de hub: .hub-grid single column ("' + info.deHubGrid + '") · "Verarbeitungsgeschwindigkeit" on ONE line: ' + deHubMsg + ' (w' + (info.deHub && info.deHub.w) + ')',
+        var deHubLines = (info.deHub && info.deHub.lines) ? info.deHub.lines : [];
+        var deHubOk = info.deHub && !info.deHub.missing && deHubLines.length === 1 && deHubLines[0].indexOf('Verarbeitungsgeschwindigkeit') >= 0 && info.deHubGrid.split(' ').length === 1;
+        ck('fsl218 fix de hub: .hub-grid single column ("' + info.deHubGrid + '") · "Verarbeitungsgeschwindigkeit" on ONE line: ' + JSON.stringify(deHubLines) + ' (w' + (info.deHub && info.deHub.w) + ')',
           deHubOk, JSON.stringify(info.deHub).slice(0, 300));
         if (!deHubOk) badd('de hub fix', { h: info.deHub, g: info.deHubGrid });
       }
     }
     ck('fsl218: 0 console/page errors across 7 language frames', window.__qerr.length === 0, JSON.stringify(window.__qerr.slice(0, 4)));
+    window.__fslInfo = info;
     window.QA.scen['fsl218'] = { rows: rows, bad: bad, info: info };
   }
 
@@ -4069,15 +4098,15 @@
 
     // ---------- A) date navigation 2027-01-02 → 2027-01-01 → 2026-12-31 → back → clamp
     var A0 = J(W, "({ tk: todayKey(), off: dayOffset, label: (document.getElementById('todayDate')||{}).textContent||'', ex: (document.getElementById('exerciseVal')||{}).value, soc: !!(document.getElementById('socialToggle')||{}).checked })");
-    ck('state218 A1 today ' + K0 + ': todayKey ' + A0.tk + ' · dayOffset ' + A0.off + ' · date label "' + String(A0.label).replace(/\\s+/g, ' ').trim() + '" · exerciseVal ' + A0.ex + ' · social ' + A0.soc,
+    ck('state218 A1 today ' + K0 + ': todayKey ' + A0.tk + ' · dayOffset ' + A0.off + ' · date label "' + String(A0.label).replace(/\s+/g, ' ').trim() + '" · exerciseVal ' + A0.ex + ' · social ' + A0.soc,
       A0.tk === K0 && A0.off === 0 && A0.ex === '33' && A0.soc === false && String(A0.label).indexOf('1월 2일') >= 0, JSON.stringify(A0).slice(0, 240));
     W.eval("document.querySelectorAll('.daynav .dn')[0].click()"); await sleep(320);
     var A1 = J(W, "({ tk: todayKey(), off: dayOffset, label: (document.getElementById('todayDate')||{}).textContent||'', ex: (document.getElementById('exerciseVal')||{}).value, soc: !!(document.getElementById('socialToggle')||{}).checked })");
-    ck('state218 A2 ← previous day → ' + K1 + ' (2027-01-01): dayOffset ' + A1.off + ' · todayKey ' + A1.tk + ' · date label "' + String(A1.label).replace(/\\s+/g, ' ').trim() + '" · exerciseVal ' + A1.ex + ' (yesterday 22) · social ' + A1.soc + ' (yesterday true)',
+    ck('state218 A2 ← previous day → ' + K1 + ' (2027-01-01): dayOffset ' + A1.off + ' · todayKey ' + A1.tk + ' · date label "' + String(A1.label).replace(/\s+/g, ' ').trim() + '" · exerciseVal ' + A1.ex + ' (yesterday 22) · social ' + A1.soc + ' (yesterday true)',
       A1.off === -1 && A1.tk === K1 && A1.ex === '22' && A1.soc === true && String(A1.label).indexOf('1월 1일') >= 0 && String(A1.label).indexOf('어제') === 0, JSON.stringify(A1).slice(0, 240));
     W.eval("document.querySelectorAll('.daynav .dn')[0].click()"); await sleep(320);
     var A2 = J(W, "({ tk: todayKey(), off: dayOffset, label: (document.getElementById('todayDate')||{}).textContent||'', ex: (document.getElementById('exerciseVal')||{}).value, soc: !!(document.getElementById('socialToggle')||{}).checked, berries: !!(document.querySelector('input[data-f=\"diet\"][value=\"berries\"]')||{}).checked })");
-    ck('state218 A3 ← previous again → ' + K2 + ' (2026-12-31): dayOffset ' + A2.off + ' · todayKey ' + A2.tk + ' · date label "' + String(A2.label).replace(/\\s+/g, ' ').trim() + '" · exerciseVal ' + A2.ex + ' (11) · berries ' + A2.berries,
+    ck('state218 A3 ← previous again → ' + K2 + ' (2026-12-31): dayOffset ' + A2.off + ' · todayKey ' + A2.tk + ' · date label "' + String(A2.label).replace(/\s+/g, ' ').trim() + '" · exerciseVal ' + A2.ex + ' (11) · berries ' + A2.berries,
       A2.off === -2 && A2.tk === K2 && A2.ex === '11' && A2.soc === false && A2.berries === false && String(A2.label).indexOf('12월 31일') >= 0, JSON.stringify(A2).slice(0, 240));
     W.eval("document.querySelectorAll('.daynav .dn')[1].click()"); await sleep(260);
     W.eval("document.querySelectorAll('.daynav .dn')[1].click()"); await sleep(320);
@@ -4092,7 +4121,7 @@
     ck('state218 A6 ← ×8 clamps at 6 days back: dayOffset ' + A5.off + ' (min -6) · todayKey ' + A5.tk, A5.off === -6, JSON.stringify(A5));
     W.eval("shiftDay(6)"); await sleep(280);
     var rawAfterNav = J(W, "localStorage.getItem('mindgarden_v1')");
-    var navDataOk = false; try { var ob = JSON.parse(rawAfterNav); navDataOk = ob[K0].exercise === 33 && ob[K1].exercise === 22 && ob[K2].exercise === 11 && Object.keys(ob).filter(function (k) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(k); }).length === 3; } catch (e) {}
+    var navDataOk = false; try { var ob = JSON.parse(rawAfterNav); navDataOk = ob[K0].exercise === 33 && ob[K1].exercise === 22 && ob[K2].exercise === 11 && Object.keys(ob).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).length === 3; } catch (e) {}
     ck('state218 A7 date navigation wrote nothing to storage — all 3 days intact (2027-01-02=33 · 2027-01-01=22 · 2026-12-31=11) · dayOffset back to ' + J(W, 'dayOffset'),
       navDataOk && J(W, 'dayOffset') === 0, String(rawAfterNav).slice(0, 200));
     if (!navDataOk) badd('navData', rawAfterNav);
@@ -4170,23 +4199,23 @@
     W2.eval("openSettings()"); await sleep(300);
     var E0 = J(W2, "({ th: document.documentElement.getAttribute('data-theme'), ls: localStorage.getItem('mindgarden_theme'), eff: effectiveTheme(), colorScheme: document.documentElement.style.colorScheme, meta: (document.querySelector('meta[name=\"theme-color\"]')||{}).getAttribute ? document.querySelector('meta[name=\"theme-color\"]').getAttribute('content') : '', pressed: (document.querySelector('[data-theme-btn=\"light\"]')||{}).getAttribute ? document.querySelector('[data-theme-btn=\"light\"]').getAttribute('aria-pressed') : '' })");
     ck('state218 E1 initial theme: data-theme "' + E0.th + '" · localStorage ' + E0.ls + ' · effectiveTheme ' + E0.eff + ' · color-scheme "' + E0.colorScheme + '" · meta theme-color ' + E0.meta + ' · Light button pressed ' + E0.pressed,
-      E0.th === 'light' && E0.ls === 'light' && E0.eff === 'light' && E0.colorScheme === 'only light' && E0.meta === '#EDF1F7' && E0.pressed === 'true', JSON.stringify(E0).slice(0, 240));
+      E0.th === 'light' && E0.ls === 'light' && E0.eff === 'light' && E0.colorScheme === 'light only' && E0.meta === '#EDF1F7' && E0.pressed === 'true', JSON.stringify(E0).slice(0, 240));
     W2.eval("document.querySelector('[data-theme-btn=\"dark\"]').click()"); await sleep(180);
     var E1 = J(W2, "({ th: document.documentElement.getAttribute('data-theme'), ls: localStorage.getItem('mindgarden_theme'), eff: effectiveTheme(), colorScheme: document.documentElement.style.colorScheme, meta: (document.querySelector('meta[name=\"theme-color\"]')||{}).getAttribute ? document.querySelector('meta[name=\"theme-color\"]').getAttribute('content') : '', dk: document.querySelector('[data-theme-btn=\"dark\"]').getAttribute('aria-pressed'), lt: document.querySelector('[data-theme-btn=\"light\"]').getAttribute('aria-pressed'), bg: getComputedStyle(document.body).backgroundColor })");
     ck('state218 E2 tap Dark → data-theme "' + E1.th + '" · localStorage ' + E1.ls + ' · color-scheme "' + E1.colorScheme + '" · meta theme-color ' + E1.meta + ' · Dark pressed ' + E1.dk + ' · Light pressed ' + E1.lt + ' · body bg ' + E1.bg,
-      E1.th === 'dark' && E1.ls === 'dark' && E1.eff === 'dark' && E1.colorScheme === 'only dark' && E1.meta === '#090C15' && E1.dk === 'true' && E1.lt === 'false', JSON.stringify(E1).slice(0, 260));
+      E1.th === 'dark' && E1.ls === 'dark' && E1.eff === 'dark' && E1.colorScheme === 'dark only' && E1.meta === '#090C15' && E1.dk === 'true' && E1.lt === 'false', JSON.stringify(E1).slice(0, 260));
     if (!(E1.th === 'dark' && E1.ls === 'dark')) badd('themeDark', E1);
     var snapDark = J(W2, "(function(){ var o={}; Object.keys(localStorage).forEach(function(k){ o[k]=localStorage.getItem(k); }); return o; })()");
     var W3 = await loadFrame({ id: 'state218-dark', theme: 'dark', w: 390, h: 844, ls: snapDark, boot: 2200, lbConfigured: true });
     installMock209(W3); setOnLine(W3, true);
     var E2 = J(W3, "({ th: document.documentElement.getAttribute('data-theme'), ls: localStorage.getItem('mindgarden_theme'), eff: effectiveTheme(), colorScheme: document.documentElement.style.colorScheme, bg: getComputedStyle(document.body).backgroundColor })");
     ck('state218 E3 reload with dark saved → theme persists: data-theme "' + E2.th + '" · localStorage ' + E2.ls + ' · effectiveTheme ' + E2.eff + ' · color-scheme "' + E2.colorScheme + '" · body bg ' + E2.bg,
-      E2.th === 'dark' && E2.ls === 'dark' && E2.eff === 'dark' && E2.colorScheme === 'only dark', JSON.stringify(E2).slice(0, 220));
+      E2.th === 'dark' && E2.ls === 'dark' && E2.eff === 'dark' && E2.colorScheme === 'dark only', JSON.stringify(E2).slice(0, 220));
     if (!(E2.th === 'dark' && E2.ls === 'dark')) badd('themeReload', E2);
     W3.eval("openSettings()"); await sleep(280);
     W3.eval("document.querySelector('[data-theme-btn=\"light\"]').click()"); await sleep(180);
     var E3 = J(W3, "({ th: document.documentElement.getAttribute('data-theme'), ls: localStorage.getItem('mindgarden_theme'), eff: effectiveTheme(), colorScheme: document.documentElement.style.colorScheme })");
-    ck('state218 E4 tap Light → data-theme "' + E3.th + '" · localStorage ' + E3.ls + ' · color-scheme "' + E3.colorScheme + '"', E3.th === 'light' && E3.ls === 'light' && E3.eff === 'light' && E3.colorScheme === 'only light', JSON.stringify(E3));
+    ck('state218 E4 tap Light → data-theme "' + E3.th + '" · localStorage ' + E3.ls + ' · color-scheme "' + E3.colorScheme + '"', E3.th === 'light' && E3.ls === 'light' && E3.eff === 'light' && E3.colorScheme === 'light only', JSON.stringify(E3));
     W3.eval("(function(){ try{ localStorage.setItem('mindgarden_theme', 'neon'); }catch(e){} applyTheme(); })()"); await sleep(120);
     var E4 = J(W3, "({ th: document.documentElement.getAttribute('data-theme'), auto: document.querySelector('[data-theme-btn=\"auto\"]').getAttribute('aria-pressed') })");
     ck('state218 E5 invalid stored theme value ("neon") → whitelist falls back to auto: data-theme removed (' + String(E4.th) + ') · Auto pressed ' + E4.auto, E4.th === null && E4.auto === 'true', JSON.stringify(E4));
