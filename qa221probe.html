@@ -271,9 +271,18 @@
             if (sn === 'settings'){ W.eval("try{ document.getElementById('settings').classList.remove('open'); }catch(e){}"); await sleep(120); }
             if (sn === 'hub'){ W.eval("try{ closeGames(); }catch(e){}"); await sleep(150); }
           }
+          // modal contrast (guide · risk · brain · month)
+          W.eval("try{ showCat('home'); }catch(e){}"); await sleep(250);
+          var MODS = [['m_guide', "openGuide()", '#guideSheet .sheet-card'], ['m_risk', "openRisk()", '#riskSheet .sheet-card'], ['m_brain', "openBrainCheck()", '#brainSheet .sheet-card'], ['m_month', "openMonth()", '#monthSheet .sheet-card']];
+          for (var mm=0; mm<MODS.length; mm++){
+            W.eval("document.querySelectorAll('.sheet.open,.lb-modal.open').forEach(function(e){ e.classList.remove('open'); });"); await sleep(80);
+            W.eval("try{ " + MODS[mm][1] + "; }catch(e){}"); await sleep(600);
+            d[MODS[mm][0]] = lowScan(W, MODS[mm][2], 5.05);
+          }
+          W.eval("document.querySelectorAll('.sheet.open,.lb-modal.open').forEach(function(e){ e.classList.remove('open'); });");
           d.errs = J(W, "window.__errs || []");
           R.data[THEME + '|' + vp.id + '|' + lang] = d;
-          var lows = steps.map(function(s){ var x=d[s[0]]; return s[0]+':'+(x&&x.n!==undefined?x.n:'?'); }).join(' ');
+          var lows = steps.map(function(s){ var x=d[s[0]]; return s[0]+':'+(x&&x.n!==undefined?x.n:'?'); }).join(' ') + ' mods ' + ['m_guide','m_risk','m_brain','m_month'].map(function(k){ var x=d[k]; return k.slice(2)+':'+(x&&x.n!==undefined?x.n:'?'); }).join(' ');
           log('badge ' + THEME + ' ' + vp.id + ' ' + lang + ' done :: ' + lows);
         }
       }
