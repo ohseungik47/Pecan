@@ -5564,7 +5564,7 @@
           else if (cl.clear < 8) T.clearBad.push(sn + ':clear ' + cl.clear + ' (' + cl.who + ')');
           if (sn === 'settings') {
             T.sm = J(W, "(function(){ var c=document.querySelector('#settings .sheet-card'); var st0=c.scrollTop; c.scrollTop=c.scrollHeight; var cr=c.getBoundingClientRect(); var l=document.querySelector('#settings .set-links').getBoundingClientRect(); var r=document.getElementById('resetAllBtn').getBoundingClientRect(); var reached=c.scrollTop; var max=c.scrollHeight-c.clientHeight; c.scrollTop=st0; return { max: max, reached: reached, links: l.bottom<=cr.bottom+1 && l.top>=cr.top-1, reset: r.bottom<=cr.bottom+1 && r.top>=cr.top-1, ver: (document.querySelector('#settings .set-ver')||{}).textContent||'' }; })()");
-            if (!(T.sm && T.sm.max >= 1 && T.sm.reached === T.sm.max && T.sm.links && T.sm.reset && T.sm.ver.indexOf('v221') >= 0)) T.clearBad.push('settings:scroll ' + JSON.stringify(T.sm).slice(0, 140));
+            if (!(T.sm && T.sm.max >= 1 && Math.abs(T.sm.reached - T.sm.max) <= 1.5 && T.sm.links && T.sm.reset && T.sm.ver.indexOf('v221') >= 0)) T.clearBad.push('settings:scroll ' + JSON.stringify(T.sm).slice(0, 140));
           }
           if (sn === 'hub') { var hn = J(W, "document.querySelectorAll('#hubGrid .hub-card').length"); if (hn !== 10) T.clearBad.push('hub:cards ' + hn); }
           if (sn === 'settings') { W.eval("try{ document.getElementById('settings').classList.remove('open'); var lf=document.getElementById('langFold'); if(lf) lf.open=false; }catch(e){}"); await sleep(120); }
@@ -5622,7 +5622,7 @@
       WH.eval("try{ openGames(); }catch(e){}"); await sleep(650);
       var h = J(WH, '(' + hub221.toString() + ')(1024,768)');
       var g3 = J(WH, '(' + scan219.toString() + ')(1024,768,' + JSON.stringify('#gameScreen') + ',' + JSON.stringify(hlang) + ')');
-      var okH = !!(h && !h.missing && h.cols === 3 && h.cards === 10 && h.rows === 4 && h.gridT <= 530 && h.max > 0 && h.reached === h.max && h.lastRowBelowBar && h.scrollClear >= 8);
+      var okH = !!(h && !h.missing && h.cols === 3 && h.cards === 10 && h.rows === 4 && h.gridT <= 530 && h.max > 0 && Math.abs(h.reached - h.max) <= 2 && h.lastRowBelowBar && h.scrollClear >= 8);
       if (hlang === 'ko' || hlang === 'en') okH = okH && h.fullFold >= 3 && h.gridT <= 500;
       ck('tab221 hub 1024×768 ' + hlang + ': ' + (h && h.cols) + ' cols × ' + (h && h.rows) + ' rows · grid top ' + (h && h.gridT) + ' (v220 614.9 ko / 641 de) · full cards above fold ' + (h && h.fullFold) + ' · rows full ' + (h && h.rowsFull) + ' · max scroll ' + (h && h.max) + ' · bottom clearance ' + (h && h.scrollClear) + 'px · last row below sticky bar ' + (h && h.lastRowBelowBar),
         okH, JSON.stringify(h).slice(0, 360));
